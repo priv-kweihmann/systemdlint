@@ -52,6 +52,7 @@ def ArgParser():
     parser.add_argument("files", nargs='+', help="Files to parse")
     RUNARGS = parser.parse_args()
     # Turn all paths to abs-paths right here
+    RUNARGS.rootpath = os.path.abspath(RUNARGS.rootpath)
     RUNARGS.files = [os.path.abspath(x)
                      for x in RUNARGS.files if __isNoDropIn(x)]
     if RUNARGS.sversion == DEFAULT_VERSION:

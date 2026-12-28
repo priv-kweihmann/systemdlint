@@ -31,7 +31,9 @@ def run_tc(_file):
                               _errorID, _version, _result, _testfile)
     _ws_files = []
     if os.path.isdir(_workspace):
-        _args += ["--rootpath={}".format(_workspace)]
+        # Exercise a relative root for command lookup as well as absolute roots elsewhere.
+        _rootpath = os.path.relpath(_workspace) if _errorID == "ExecNotFound" else _workspace
+        _args += ["--rootpath={}".format(_rootpath)]
         KNOWN_UNITS_EXT = [
             ".automount",
             ".conf",

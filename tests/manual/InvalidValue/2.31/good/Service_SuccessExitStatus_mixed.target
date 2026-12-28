@@ -1,0 +1,4 @@
+[Unit]
+Description=Exit status list
+[Service]
+SuccessExitStatus=TEMPFAIL 250 SIGKILL

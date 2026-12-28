@@ -1,0 +1,4 @@
+[Unit]
+Description=Exit status list
+[Service]
+SuccessExitStatus=SIGTERM NOT_A_STATUS

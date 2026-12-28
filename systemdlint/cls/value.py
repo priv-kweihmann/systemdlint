@@ -520,6 +520,32 @@ class SignalValue(EnumListValue):
         super().__init__(signals, conditional)
 
 
+class ExitStatusValue(EnumListValue):
+    def __init__(self):
+        # systemd.service(5): numbers are exit statuses, not signal numbers.
+        signals = [name for name in SignalValue().GetAllowedValues() if name.startswith("SIG")]
+        codes = [str(code) for code in range(256)]
+        # Symbolic exit statuses from systemd.exec(5), without EXIT_ or EX_.
+        names = [
+            "SUCCESS", "FAILURE", "INVALIDARGUMENT", "NOTIMPLEMENTED", "NOPERMISSION",
+            "NOTINSTALLED", "NOTCONFIGURED", "NOTRUNNING",
+            "USAGE", "DATAERR", "NOINPUT", "NOUSER", "NOHOST", "UNAVAILABLE", "SOFTWARE",
+            "OSERR", "OSFILE", "CANTCREAT", "IOERR", "TEMPFAIL", "PROTOCOL", "NOPERM", "CONFIG",
+            "CHDIR", "NICE", "FDS", "EXEC", "MEMORY", "LIMITS", "OOM_ADJUST", "SIGNAL_MASK",
+            "STDIN", "STDOUT", "CHROOT", "IOPRIO", "TIMERSLACK", "SECUREBITS", "SETSCHEDULER",
+            "CPUAFFINITY", "GROUP", "USER", "CAPABILITIES", "CGROUP", "SETSID", "CONFIRM",
+            "STDERR", "PAM", "NETWORK", "NAMESPACE", "NO_NEW_PRIVILEGES", "SECCOMP",
+            "SELINUX_CONTEXT", "PERSONALITY", "APPARMOR", "ADDRESS_FAMILIES", "RUNTIME_DIRECTORY",
+            "CHOWN", "SMACK_PROCESS_LABEL", "KEYRING", "STATE_DIRECTORY", "CACHE_DIRECTORY",
+            "LOGS_DIRECTORY", "CONFIGURATION_DIRECTORY", "NUMA_POLICY", "CREDENTIALS",
+            "BPF", "KSM", "MEMORY_THP", "EXCEPTION",
+        ]
+        super().__init__(codes + names + signals)
+
+    def IsAllowedValue(self, value):
+        return all(token in self.GetAllowedValues() for token in value.split())
+
+
 class ErrorTypeValue(EnumListValue):
     def __init__(self, conditional={}):
         signals = ["E2BIG", "EACCES", "EADDRINUSE", "EADDRNOTAVAIL", "EAFNOSUPPORT", "EAGAIN",

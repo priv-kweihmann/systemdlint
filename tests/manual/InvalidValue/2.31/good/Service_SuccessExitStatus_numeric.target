@@ -1,0 +1,4 @@
+[Unit]
+Description=Exit status list
+[Service]
+SuccessExitStatus=0 143

@@ -10,6 +10,7 @@ from systemdlint.cls.value import EmptyValue
 from systemdlint.cls.value import EnumValue
 from systemdlint.cls.value import ErrorTypeValue
 from systemdlint.cls.value import ExecValue
+from systemdlint.cls.value import ExitStatusValue
 from systemdlint.cls.value import GroupsValue
 from systemdlint.cls.value import HexValue
 from systemdlint.cls.value import IPorUrlValue
@@ -2066,7 +2067,7 @@ KNOWN_SETTINGS = [
     Setting(section="Service", name="StateDirectoryMode",
             allowedValue=NumericValue(), sinceRel="2.35"),
     Setting(section="Service", name="SuccessExitStatus",
-            allowedValue=SignalValue()),
+            allowedValue=ExitStatusValue()),
     Setting(section="Service", name="SupplementaryGroups",
             allowedValue=GroupsValue()),
     Setting(section="Service", name="SyslogFacility", allowedValue=EnumValue(

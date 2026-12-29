@@ -422,26 +422,27 @@ class SpecialSecurityAssessment(object):
                 _val = x.Value
                 if _val == "infinity":
                     _val = str(sys.maxsize)
+                # A set bit in the mask removes that permission from the requested mode.
                 _mask = int(_val, 8)
-                if (_mask & int("0002", 8)):
+                if not (_mask & 0o002):
                     res.append(UnitItem(file=x.File, line=x.Line, preerror=[
                         ErrorSecurity(
-                            "Files created by service are world-writeable", x.File, "UMaskOW", x.Line)
+                            "UMask allows world-writable files", x.File, "UMaskOW", x.Line)
                     ]))
-                elif (_mask & int("0004", 8)):
+                elif not (_mask & 0o004):
                     res.append(UnitItem(file=x.File, line=x.Line, preerror=[
                         ErrorSecurity(
-                            "Files created by service are world-readbale", x.File, "UMaskOR", x.Line)
+                            "UMask allows world-readable files", x.File, "UMaskOR", x.Line)
                     ]))
-                elif (_mask & int("0020", 8)):
+                elif not (_mask & 0o020):
                     res.append(UnitItem(file=x.File, line=x.Line, preerror=[
                         ErrorSecurity(
-                            "Files created by service are group-writeable", x.File, "UMaskGW", x.Line, severity="warning")
+                            "UMask allows group-writable files", x.File, "UMaskGW", x.Line, severity="warning")
                     ]))
-                elif (_mask & int("0040", 8)):
+                elif not (_mask & 0o040):
                     res.append(UnitItem(file=x.File, line=x.Line, preerror=[
                         ErrorSecurity(
-                            "Files created by service are group-readbale", x.File, "UMaskGR", x.Line, severity="info")
+                            "UMask allows group-readable files", x.File, "UMaskGR", x.Line, severity="info")
                     ]))
             except Exception:
                 pass

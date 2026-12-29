@@ -284,7 +284,7 @@ class SpecialSecurityAssessment(object):
             ]))
         else:
             for x in _items:
-                if x.Value not in ["yes", "true", "1", "on"]:
+                if x.Value not in ["yes", "true", "1", "on", "tmpfs", "read-only"]:
                     res.append(UnitItem(file=x.File, line=x.Line, preerror=[
                         ErrorSecurity(
                             "Service should set ProtectHome=yes", x.File, "ProtectHomeOff", x.Line)

@@ -1,0 +1,6 @@
+[Unit]
+Description=Foo
+
+[Service]
+ExecStart=/bin/true
+ProtectHome=yes

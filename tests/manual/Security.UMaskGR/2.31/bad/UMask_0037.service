@@ -1,0 +1,6 @@
+[Unit]
+Description=UMask 0037
+
+[Service]
+ExecStart=/bin/true
+UMask=0037

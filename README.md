@@ -192,10 +192,10 @@ systemdlint --messageformat='{path}:{line}:{severity}:{msg}' ...
 * Security.SupplementaryGroups - SupplementaryGroups shall be avoided
 * Security.SystemCallArchitecturesMult - SystemCallArchitectures shouldn't be set for multiple archs
 * Security.SystemCallArchitecturesNA - SystemCallArchitectures shall be set
-* Security.UMaskGR - Files created by service are group-readbale
-* Security.UMaskGW - Files created by service are group-writeable
-* Security.UMaskOR - Files created by service are world-readbale
-* Security.UMaskOW - Files created by service are world-writeable
+* Security.UMaskGR - UMask allows group-readable files
+* Security.UMaskGW - UMask allows group-writable files
+* Security.UMaskOR - UMask allows world-readable files
+* Security.UMaskOW - UMask allows world-writable files
 * Security.UserNobody - User nobody is set for the service
 * Security.UserRoot - User root is set for the service
 * SettingRequires - The option requires another option to be set

@@ -40,7 +40,7 @@ statistics = false
 [project]
 name = "systemdlint"
 requires-python = ">= 3.10"
-version = "1.4.0"
+version = "1.5.0"
 description = "Systemd Unitfile Linter"
 readme = "README.md"
 maintainers = [

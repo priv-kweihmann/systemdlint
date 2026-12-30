@@ -1,0 +1,6 @@
+[Unit]
+Description=EnvironmentFile with standalone export statement
+
+[Service]
+ExecStart=/bin/true
+EnvironmentFile=/etc/default/app.env

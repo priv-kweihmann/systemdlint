@@ -1,0 +1,6 @@
+[Unit]
+Description=Valid EnvironmentFile
+
+[Service]
+ExecStart=/bin/true
+EnvironmentFile=/etc/default/app.env

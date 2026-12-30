@@ -1,0 +1,6 @@
+[Unit]
+Description=EnvironmentFile with unterminated quote
+
+[Service]
+ExecStart=/bin/true
+EnvironmentFile=/etc/default/app.env

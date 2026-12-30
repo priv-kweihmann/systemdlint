@@ -16,6 +16,7 @@ from systemdlint.cls.error import ErrorInvalidValue
 from systemdlint.cls.error import ErrorMountUnitNaming
 from systemdlint.cls.error import ErrorNoExecutable
 from systemdlint.cls.error import ErrorRefUnitNotFound
+from systemdlint.cls.error import ErrorSyntaxError
 from systemdlint.cls.helper import Helper
 from systemdlint.conf.knownPaths import KNOWN_PATHS
 from systemdlint.conf.knownUnits import KNOWN_RUNTIME_UNITS
@@ -697,6 +698,193 @@ class AbsolutePathListValue(Value):
 
     def GetInvalidValues(self):
         return ["../../", "tmp", 1, True]
+
+
+class EnvironmentFileValue(AbsolutePathListValue):
+    _KEY_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+    _EXPORT_ASSIGN_RE = re.compile(r"^export\s+")
+    _EXPORT_STMT_RE = re.compile(r"^export(\s|$)")
+
+    def __init__(self, conditional={}):
+        super().__init__(conditional)
+
+    @staticmethod
+    def __expand_env_path(env_path, rootpath):
+        if not env_path or "%" in env_path.replace("%%", ""):
+            return []
+        unescaped = env_path.replace("%%", "%")
+        if not os.path.isabs(unescaped):
+            return []
+        full_path = Helper.GetPath(rootpath, unescaped)
+        if glob.has_magic(unescaped):
+            return [(p, "/" + os.path.relpath(p, rootpath).replace(os.sep, "/"))
+                    for p in sorted(glob.glob(full_path)) if os.path.isfile(p)]
+        if os.path.isfile(full_path):
+            return [(full_path, unescaped)]
+        return []
+
+    def __resolve_env_files(self, value, rootpath):
+        raw_path = Helper.StripLeftAll(value.strip(), ["-"])
+        if not raw_path:
+            return []
+        resolved = self.__expand_env_path(raw_path, rootpath)
+        if resolved:
+            return resolved
+        if " " in raw_path:
+            res = []
+            for token in raw_path.split(" "):
+                if not token:
+                    continue
+                token_path = Helper.StripLeftAll(token, ["-"])
+                res += self.__expand_env_path(token_path, rootpath)
+            return res
+        return []
+
+    @classmethod
+    def __check_key_assignment(cls, raw_key, line_no, display_path, item):
+        if cls._EXPORT_ASSIGN_RE.match(raw_key):
+            return ErrorSyntaxError(
+                "EnvironmentFile '{}' line {}: 'export' statement is not allowed".format(
+                    display_path, line_no),
+                item.Line, item.File, rootfs=True)
+        if not cls._KEY_RE.match(raw_key):
+            return ErrorSyntaxError(
+                "EnvironmentFile '{}' line {}: invalid variable name '{}'".format(
+                    display_path, line_no, raw_key),
+                item.Line, item.File, rootfs=True)
+        return None
+
+    @classmethod
+    def __check_key_without_equals(cls, raw_key, line_no, display_path, item):
+        if cls._EXPORT_STMT_RE.match(raw_key):
+            return ErrorSyntaxError(
+                "EnvironmentFile '{}' line {}: 'export' statement is not allowed".format(
+                    display_path, line_no),
+                item.Line, item.File, rootfs=True)
+        return ErrorSyntaxError(
+            "EnvironmentFile '{}' line {}: missing '=' in assignment".format(
+                display_path, line_no),
+            item.Line, item.File, rootfs=True)
+
+    @staticmethod
+    def __consume_quoted(content, idx, line_no, quote_char):
+        n = len(content)
+        quote_line = line_no
+        idx += 1
+        while idx < n:
+            ch = content[idx]
+            if ch == quote_char:
+                return idx + 1, line_no, None
+            if quote_char == '"' and ch == "\\":
+                idx += 1
+                if idx < n and content[idx] == "\n":
+                    line_no += 1
+                idx += 1
+                continue
+            if ch == "\n":
+                line_no += 1
+            idx += 1
+        kind = "single" if quote_char == "'" else "double"
+        return idx, line_no, (quote_line, "unterminated {}-quoted value".format(kind))
+
+    @classmethod
+    def __consume_value(cls, content, idx, line_no):
+        n = len(content)
+        while idx < n and content[idx] != "\n":
+            ch = content[idx]
+            if ch in " \t":
+                idx += 1
+            elif ch in ("'", '"'):
+                idx, line_no, err = cls.__consume_quoted(content, idx, line_no, ch)
+                if err:
+                    return idx, line_no, err
+            else:
+                while idx < n and content[idx] != "\n":
+                    if content[idx] == "\\":
+                        idx += 1
+                        if idx < n:
+                            if content[idx] == "\n":
+                                line_no += 1
+                            idx += 1
+                    else:
+                        idx += 1
+        if idx < n and content[idx] == "\n":
+            idx += 1
+            line_no += 1
+        return idx, line_no, None
+
+    @classmethod
+    def __validate_env_file(cls, filepath, display_path, item):
+        res = []
+        try:
+            with open(filepath, "rb") as f:
+                raw = f.read()
+        except OSError:
+            return res
+        try:
+            content = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            res.append(ErrorSyntaxError(
+                "EnvironmentFile '{}' is not valid UTF-8".format(display_path),
+                item.Line, item.File, rootfs=True))
+            return res
+
+        # Validate key=value lines, comments, quotes, and line continuations
+        # to mimic the EnvironmentFile format documented in systemd.exec(5).
+        content = content.replace("\r\n", "\n").replace("\r", "\n")
+        idx = 0
+        n = len(content)
+        line_no = 1
+
+        while idx < n:
+            while idx < n and content[idx] in " \t":
+                idx += 1
+            if idx >= n:
+                break
+            if content[idx] == "\n":
+                idx += 1
+                line_no += 1
+                continue
+            if content[idx] in "#;":
+                nl = content.find("\n", idx)
+                if nl == -1:
+                    break
+                idx = nl + 1
+                line_no += 1
+                continue
+
+            entry_line = line_no
+            key_start = idx
+            while idx < n and content[idx] not in ("=", "\n"):
+                idx += 1
+            raw_key = content[key_start:idx].strip()
+
+            if idx >= n or content[idx] == "\n":
+                res.append(cls.__check_key_without_equals(raw_key, entry_line, display_path, item))
+                if idx < n:
+                    idx += 1
+                    line_no += 1
+                continue
+
+            err = cls.__check_key_assignment(raw_key, entry_line, display_path, item)
+            if err:
+                res.append(err)
+            idx += 1  # skip '='
+            idx, line_no, val_err = cls.__consume_value(content, idx, line_no)
+            if val_err:
+                err_line, err_msg = val_err
+                res.append(ErrorSyntaxError(
+                    "EnvironmentFile '{}' line {}: {}".format(
+                        display_path, err_line, err_msg),
+                    item.Line, item.File, rootfs=True))
+
+        return res
+
+    def AdditionalErrors(self, value, item, args):
+        res = super().AdditionalErrors(value, item, args)
+        for filepath, display_path in self.__resolve_env_files(value, args.rootpath):
+            res += self.__validate_env_file(filepath, display_path, item)
+        return list(set(res))
 
 
 class MountPathValue(Value):

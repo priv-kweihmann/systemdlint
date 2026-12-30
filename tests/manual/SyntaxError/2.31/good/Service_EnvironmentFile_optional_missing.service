@@ -1,0 +1,6 @@
+[Unit]
+Description=Optional missing EnvironmentFile
+
+[Service]
+ExecStart=/bin/true
+EnvironmentFile=-/etc/default/missing.env

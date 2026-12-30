@@ -1,0 +1,6 @@
+[Unit]
+Description=Valid glob EnvironmentFile
+
+[Service]
+ExecStart=/bin/true
+EnvironmentFile=/etc/default/*.env

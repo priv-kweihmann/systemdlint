@@ -8,6 +8,7 @@ from systemdlint.cls.value import DeviceNodeValue
 from systemdlint.cls.value import EitherValue
 from systemdlint.cls.value import EmptyValue
 from systemdlint.cls.value import EnumValue
+from systemdlint.cls.value import EnvironmentFileValue
 from systemdlint.cls.value import ErrorTypeValue
 from systemdlint.cls.value import ExecValue
 from systemdlint.cls.value import ExitStatusValue
@@ -1141,7 +1142,7 @@ KNOWN_SETTINGS = [
     Setting(section="Mount", name="Environment",
             allowedValue=KeyValuePairListValue()),
     Setting(section="Mount", name="EnvironmentFile",
-            allowedValue=AbsolutePathListValue()),
+            allowedValue=EnvironmentFileValue(conditional={"-": None})),
     Setting(section="Mount", name="ExecPaths",
             allowedValue=TextValue(), sinceRel="2.48"),
     Setting(section="Mount", name="ExecSearchPath",
@@ -1776,7 +1777,7 @@ KNOWN_SETTINGS = [
     Setting(section="Service", name="Environment",
             allowedValue=KeyValuePairListValue()),
     Setting(section="Service", name="EnvironmentFile",
-            allowedValue=AbsolutePathListValue(conditional={"-": None})),
+            allowedValue=EnvironmentFileValue(conditional={"-": None})),
     Setting(section="Service", name="ExecCondition",
             allowedValue=TextValue(), sinceRel="2.43"),
     Setting(section="Service", name="ExecPaths",
@@ -2243,7 +2244,7 @@ KNOWN_SETTINGS = [
     Setting(section="Socket", name="Environment",
             allowedValue=KeyValuePairListValue()),
     Setting(section="Socket", name="EnvironmentFile",
-            allowedValue=AbsolutePathListValue()),
+            allowedValue=EnvironmentFileValue(conditional={"-": None})),
     Setting(section="Socket", name="ExecPaths",
             allowedValue=TextValue(), sinceRel="2.48"),
     Setting(section="Socket", name="ExecSearchPath",
@@ -2734,7 +2735,7 @@ KNOWN_SETTINGS = [
     Setting(section="Swap", name="Environment",
             allowedValue=KeyValuePairListValue()),
     Setting(section="Swap", name="EnvironmentFile",
-            allowedValue=AbsolutePathListValue()),
+            allowedValue=EnvironmentFileValue(conditional={"-": None})),
     Setting(section="Swap", name="ExecPaths",
             allowedValue=TextValue(), sinceRel="2.48"),
     Setting(section="Swap", name="ExecSearchPath",

@@ -1,0 +1,6 @@
+[Unit]
+Description=Optional EnvironmentFile with syntax error
+
+[Service]
+ExecStart=/bin/true
+EnvironmentFile=-/etc/default/app.env

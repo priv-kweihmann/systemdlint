@@ -44,8 +44,8 @@ class ErrorTooNewOption(Error):
 
 
 class ErrorSyntaxError(Error):
-    def __init__(self, msg, line, file):
-        super().__init__("error", "SyntaxError", msg, line, file, rootfs=False)
+    def __init__(self, msg, line, file, rootfs=False):
+        super().__init__("error", "SyntaxError", msg, line, file, rootfs=rootfs)
 
 
 class ErrorUnknownUnitType(Error):
